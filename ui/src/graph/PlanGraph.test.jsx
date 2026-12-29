@@ -308,6 +308,15 @@ describe('PlanGraph', () => {
     expect(onSelect).toHaveBeenCalledWith(null);
   });
 
+  test('planGraph_nothingPickedBeforeTheCirclesAreDrawn_keepsThePickedTask', async () => {
+    const { onSelect } = drawGraph(CAR_PLAN, { selectedId: 't_model' });
+
+    act(() => flow.props.onSelectionChange({ nodes: [] }));
+    await nodesLaidOut();
+
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
   test('planGraph_samePickedAgain_selectsNothingNew', async () => {
     const { onSelect } = drawGraph(CAR_PLAN, { selectedId: 't_model' });
     await nodesLaidOut();

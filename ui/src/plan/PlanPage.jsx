@@ -24,6 +24,7 @@ import FolderRounded from '@mui/icons-material/FolderRounded';
 import MoreVertRounded from '@mui/icons-material/MoreVertRounded';
 import UnarchiveRounded from '@mui/icons-material/UnarchiveRounded';
 import { PlanTab } from '../address';
+import PlanBoard from '../board/PlanBoard';
 import ConfirmDialog from '../components/ConfirmDialog';
 import NameDialog from '../components/NameDialog';
 import TopBar from '../components/TopBar';
@@ -41,7 +42,7 @@ const BAR_CHIP_STYLE = {
   '& .MuiChip-icon': { color: 'inherit', fontSize: 14 },
 };
 
-/** Shows one plan's graph with the picked task's panel, or its retrospective. */
+/** Shows one plan's graph or its board, with the picked task's panel, or its retrospective. */
 export default function PlanPage({ planId, tab, onTab, onHome, onSettings }) {
   const {
     plan, loadErrors, isLoading, selectedId, selectedTask, refusal, addRequest, menuAnchor, openDialog, actions,
@@ -74,6 +75,7 @@ export default function PlanPage({ planId, tab, onTab, onHome, onSettings }) {
               sx={{ ml: 2, '& .MuiTabs-indicator': { bgcolor: 'currentColor', height: 3, borderRadius: 3 } }}
             >
               <Tab value={PlanTab.Plan} label="Plan" />
+              <Tab value={PlanTab.Board} label="Board" />
               <Tab value={PlanTab.Retrospective} label="Retrospective" />
             </Tabs>
           </>
@@ -116,17 +118,29 @@ export default function PlanPage({ planId, tab, onTab, onHome, onSettings }) {
           </Stack>
         )}
 
-        {plan && tab === PlanTab.Plan && (
-          <ReactFlowProvider>
+        {plan && tab !== PlanTab.Retrospective && (
+          <>
             <Box sx={{ flex: 1, minWidth: 0, position: 'relative' }}>
-              <PlanGraph
-                plan={plan}
-                selectedId={selectedId}
-                onSelect={select}
-                onLink={actions.link}
-                onUnlink={actions.unlink}
-                onAddTask={actions.addTask}
-              />
+              {tab === PlanTab.Board ? (
+                <PlanBoard
+                  plan={plan}
+                  selectedId={selectedId}
+                  onSelect={select}
+                  onSetStatus={actions.setStatus}
+                  onAddTask={actions.addTask}
+                />
+              ) : (
+                <ReactFlowProvider>
+                  <PlanGraph
+                    plan={plan}
+                    selectedId={selectedId}
+                    onSelect={select}
+                    onLink={actions.link}
+                    onUnlink={actions.unlink}
+                    onAddTask={actions.addTask}
+                  />
+                </ReactFlowProvider>
+              )}
             </Box>
             {selectedTask && (
               <TaskPanel
@@ -139,7 +153,7 @@ export default function PlanPage({ planId, tab, onTab, onHome, onSettings }) {
                 actions={actions}
               />
             )}
-          </ReactFlowProvider>
+          </>
         )}
 
         {plan && tab === PlanTab.Retrospective && <Retrospective plan={plan} />}

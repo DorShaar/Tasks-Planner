@@ -80,6 +80,23 @@ describe('App', () => {
     expect(screen.getByTestId('plan-page')).toHaveTextContent('plan_car retrospective');
   });
 
+  test('app_boardAddress_opensTheBoard', () => {
+    visit('/plans/plan_car/board');
+
+    render(<App />);
+
+    expect(screen.getByTestId('plan-page')).toHaveTextContent('plan_car board');
+  });
+
+  test('app_boardTab_pushesItsAddress', () => {
+    visit('/plans/plan_car');
+    render(<App />);
+
+    act(() => shown.planPage.onTab('board'));
+
+    expect(window.location.pathname).toBe('/plans/plan_car/board');
+  });
+
   test('app_encodedPlanId_isDecoded', () => {
     visit('/plans/plan%20car');
 

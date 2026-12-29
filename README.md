@@ -24,6 +24,7 @@ flowchart LR
     NewPlan["NewPlanDialog<br/>folder, goals, tasks"]:::component
     Page["PlanPage<br/>one plan"]:::component
     Graph["PlanGraph - React Flow,<br/>laid out by ELK"]:::component
+    Board["PlanBoard<br/>a column per status"]:::component
     Panel["TaskPanel<br/>the task picked"]:::component
     Retro["Retrospective"]:::component
     Settings["SettingsDialog<br/>the plans folder in use"]:::component
@@ -43,6 +44,7 @@ flowchart LR
   Home --> NewPlan
   Home --> Page
   Page --> Graph --> Panel
+  Page --> Board --> Panel
   Page --> Retro
   Client -->|"/planner/..."| Flask
   Flask --> Service --> Store --> Plans
@@ -118,6 +120,7 @@ status, state and kind are the string enums `TaskStatus`, `TaskState` and `TaskK
 | Deadline range | The days the tasks before and after a task allow its deadline: `DeadlineRange` |
 | Triangle | A task's time, capacity and quality: its deadline, its owners and its features |
 | Feature | What a task delivers, and once it is done whether it did: `FeatureDelivery` |
+| Board | The plan's tasks and goals as cards, a column per status: `PlanBoard` |
 | Template | A plan without its progress, a file in `.templates` a new plan can start from: `Template` |
 | Archived | A plan set aside under Archived on the plans list: `archived` in its `plan.json`, `is_archived` in code |
 | Complete | A plan whose every goal is done; its card shows *Done* with the day: `complete` and `completedOn` |
@@ -128,7 +131,7 @@ status, state and kind are the string enums `TaskStatus`, `TaskState` and `TaskK
 ## The page
 
 Each view only lays out: its state and handlers live in a hook beside it (`usePlansHome`, `useNewPlanDialog`,
-`usePlanPage`, `usePlanGraph`, `useTaskPanel`, `useRetrospective` and the rest), and
+`usePlanPage`, `usePlanGraph`, `usePlanBoard`, `useTaskPanel`, `useRetrospective` and the rest), and
 `usePlanPage`, `usePlanGraph` and `useRetrospective` drop a load that answers after the plan changed. Every call goes
 through `api/plannerApi.js`, and the API's words and limits are in `api/plannerModel.js` (`TaskKind`, `TaskStatus`,
 `TaskState`, `MAX_NAME_LENGTH`, `MAX_FOLDER_NAME_LENGTH`), as `app/` names them.
@@ -148,9 +151,16 @@ through `api/plannerApi.js`, and the API's words and limits are in `api/plannerM
   hover. A link is drawn by dragging from a circle's ring onto another; dropped on empty space, it adds a new task
   after the first. A link clicked can be removed. The wheel scrolls; circles are not dragged, since ELK lays the graph
   out on every change.
-- **The panel** of the task clicked, beside the graph: its name, status, what it depends on and leads to, optional,
-  its triangle - a deadline limited to the range the plan allows, owners, features, ticked delivered when it is
-  marked done - notes, and remove.
+- **Board**, at `/plans/<id>/board`: the same plan as a Kanban board, a column each for to do, in progress, on hold and
+  done. *Waiting* is not a column, since it is worked out and never set: a waiting task is under To do, below those
+  that can start, with what it waits on. A card dropped on a column takes its status, asking which features were
+  delivered when it is done; the columns a waiting task cannot start in fade while it is dragged. Any other refusal,
+  such as reopening a task under started work, is the API's, in the corner, and the card stays where it was. Cards are
+  in order of deadline, Done by the day done, and the order is not kept. Without a mouse, open the card and set its
+  status in the panel.
+- **The panel** of the task clicked, beside the graph or the board: its name, status, what it depends on and leads
+  to, optional, its triangle - a deadline limited to the range the plan allows, owners, features, ticked delivered
+  when it is marked done - notes, and remove.
 - **Retrospective**: tasks on time of those with a deadline, slipped, done, features delivered; whose tasks slipped;
   and a row per task along its triangle.
 - **Settings** shows the plans folder in use. Beside it, the button for the light or the dark theme.
@@ -198,5 +208,5 @@ The page's tests are Vitest with Testing Library, against a stand-in API:
 docker compose run --rm --build test-ui
 ```
 
-They cover what each view shows and sends, the graph's circles, links and layout, and a snapshot of each view's
-layout, so a change that moves anything the user sees fails a test.
+They cover what each view shows and sends, the graph's circles, links and layout, the board's columns and moves,
+and a snapshot of each view's layout, so a change that moves anything the user sees fails a test.
