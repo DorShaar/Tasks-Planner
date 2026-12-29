@@ -5,6 +5,8 @@ task depending on any number of others. The page draws the plan as circles, the 
 goals at the bottom, coloured by state, and is where a plan is built, followed and looked back on. Each plan is a
 `plan.json` in a working directory of its own, an ordinary folder on this machine.
 
+![A plan's page: tasks as circles coloured by state, linked down to the goal at the bottom](docs/plan-page.png)
+
 ```powershell
 docker compose up -d --build
 ```
@@ -13,6 +15,8 @@ Then open `http://localhost:8097`. The plans are kept in `plans/` here, unless `
 [Configuration](#configuration). The decisions it was built from are in [features/plan.md](features/plan.md).
 
 ## Architecture
+
+How the code is put together, the page's parts and the service's:
 
 ```mermaid
 flowchart LR
