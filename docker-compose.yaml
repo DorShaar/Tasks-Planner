@@ -1,0 +1,57 @@
+# Runs the planner on this machine alone, and its tests. README.md lists the variables.
+#
+#   docker compose up -d --build
+name: tasks-planner
+
+services:
+  tasks-planner:
+    image: tasks-planner:latest
+    build: .
+    environment:
+      # The page's origins, both spellings of this machine; the API refuses any other.
+      TASKS_PLANNER_ALLOWED_ORIGINS: http://localhost:${PAGE_PORT:-8097},http://127.0.0.1:${PAGE_PORT:-8097}
+      TASKS_PLANNER_HOST_FOLDER: ${PLANS_FOLDER:-}
+      TASKS_PLANNER_LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      # Loopback only: the API has no login.
+      - "127.0.0.1:${API_PORT:-5008}:5008"
+    volumes:
+      - type: bind
+        source: ${PLANS_FOLDER:-./plans}
+        target: /data/plans
+        bind:
+          create_host_path: true
+    restart: unless-stopped
+
+  tasks-planner-ui:
+    image: tasks-planner-ui:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.ui
+      args:
+        # Baked into the bundle: where the browser reaches the API.
+        VITE_PLANNER_API_URL: http://localhost:${API_PORT:-5008}
+    ports:
+      - "127.0.0.1:${PAGE_PORT:-8097}:80"
+    depends_on:
+      - tasks-planner
+    restart: unless-stopped
+
+  test:
+    # The stage with mypy and pytest in it; the image that runs has neither.
+    build:
+      context: .
+      target: check
+    profiles: [test]
+    volumes:
+      - ./app:/app/app        #live reload
+      - ./tests:/app/tests    #live reload
+    command: python -m pytest tests
+
+  test-ui:
+    build:
+      context: .
+      dockerfile: Dockerfile.ui
+      target: builder
+    profiles: [test]
+    command: npm test

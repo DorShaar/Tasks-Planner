@@ -1,0 +1,8 @@
+{
+  "api_host": "0.0.0.0",
+  "api_port": 5008,
+  "allowed_origins": ["http://localhost:8097"],
+  "plans_directory": "/data/plans",
+  "time_zone": "Asia/Jerusalem",
+  "log_level": "INFO"
+}

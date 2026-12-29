@@ -1,0 +1,4 @@
+# The type check and the tests, installed by the Dockerfile's check stage only - never in the image that runs.
+-r requirements.txt
+mypy>=2.4
+pytest

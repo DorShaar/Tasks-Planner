@@ -1,0 +1,38 @@
+{
+  "name": "tasks-planner-ui",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "The tasks planner's web UI, served by nginx and talking to the tasks-planner REST API",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "comments": {
+    "emotion": "No file imports these directly - they are MUI's styling engine and its required peer dependencies.",
+    "xyflow": "The graph: the circles, the drag from one to another, the pan and the zoom.",
+    "elkjs": "The layered layout: starting tasks in the top layer, goals in the bottom one.",
+    "package-lock": "Committed, and Dockerfile.ui builds with npm ci off it. Regenerate it from a directory holding nothing but a copy of this file - `npm install --package-lock-only` in an empty folder - so it records the bundler's binaries for every platform rather than only the one it was resolved on."
+  },
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/icons-material": "^9.6.0",
+    "@mui/material": "^9.6.0",
+    "@xyflow/react": "^13.1.0",
+    "elkjs": "^0.12.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^31.3.0",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

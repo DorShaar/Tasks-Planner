@@ -1,0 +1,13 @@
+# Generated files and the plans themselves; never source, tests or config, since the images are tested as they build.
+**/node_modules
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.mypy_cache
+ui/dist
+plans
+.env
+.git
+.idea
+.vs
+.vscode

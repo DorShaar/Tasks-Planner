@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.venv/
+
+# The page
+node_modules/
+dist/
+
+# The plans of a planner run from here
+/plans/
+
+# Settings of this machine
+.env
+
+# Editors
+.idea/
+.vs/
+.vscode/
