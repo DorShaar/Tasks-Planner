@@ -92,12 +92,17 @@ export default function usePlanGraph({ plan, selectedId, onSelect, onLink, onUnl
     () => linksOf(plan.tasks, { taskById, lanes, theme, isBeatShown: !prefersReducedMotion }),
     [plan, taskById, theme, lanes, prefersReducedMotion]);
 
+  const hasCircles = nodes.length > 0;
   const onSelectionChange = useCallback(({ nodes: picked }) => {
+    // Before its circles are drawn the graph answers that none is picked, which would drop a task picked on the board.
+    if (!hasCircles) {
+      return;
+    }
     const taskId = picked.length === 1 ? picked[0].id : null;
     if (taskId !== selectedIdRef.current) {
       onSelect(taskId);
     }
-  }, [onSelect]);
+  }, [onSelect, hasCircles]);
 
   const isValidConnection = useCallback(({ source, target }) => {
     const isSameCircle = source === target;

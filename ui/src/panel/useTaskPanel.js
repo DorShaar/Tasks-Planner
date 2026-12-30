@@ -1,15 +1,16 @@
 import { useMemo, useState } from 'react';
-import { TaskKind, TaskStatus } from '../api/plannerModel';
-
-const STATUSES_THAT_START_IT = [TaskStatus.InProgress, TaskStatus.Done];
+import { TaskKind } from '../api/plannerModel';
+import useStatusChange, { isHeldBack } from './useStatusChange';
 
 /**
  * Sends each of one task's changes at once. Done asks which features were delivered, a waiting task cannot start, and
  * only a task that is neither a goal nor after this one can come before it.
  */
 export default function useTaskPanel({ plan, task, onClose, actions }) {
-  const [isDoneAsked, setIsDoneAsked] = useState(false);
   const [isRemoveAsked, setIsRemoveAsked] = useState(false);
+  const {
+    doneTask, changeStatus: changeStatusOf, cancelDone, confirmDone,
+  } = useStatusChange({ onSetStatus: actions.setStatus });
 
   const taskById = useMemo(() => Object.fromEntries(plan.tasks.map((other) => [other.id, other])), [plan]);
 
@@ -26,25 +27,13 @@ export default function useTaskPanel({ plan, task, onClose, actions }) {
   const isWaiting = waitingOn.length > 0;
   const isGoal = task.kind === TaskKind.Goal;
 
-  const isStatusHeldBack = (status) => isWaiting && STATUSES_THAT_START_IT.includes(status);
+  const isStatusHeldBack = (status) => isHeldBack(task, status);
 
   const changeStatus = (event, status) => {
-    const isNewStatus = Boolean(status) && status !== task.status;
-    if (!isNewStatus) {
-      return;
+    // The button already picked, clicked again, answers no status.
+    if (status) {
+      changeStatusOf(task, status);
     }
-    const asksWhatWasDelivered = status === TaskStatus.Done && task.features.length > 0;
-    if (asksWhatWasDelivered) {
-      setIsDoneAsked(true);
-      return;
-    }
-    actions.setStatus(task.id, { status });
-  };
-
-  const cancelDone = () => setIsDoneAsked(false);
-  const confirmDone = (delivered) => {
-    setIsDoneAsked(false);
-    actions.setStatus(task.id, { status: TaskStatus.Done, delivered });
   };
 
   const askToRemove = () => setIsRemoveAsked(true);
@@ -82,7 +71,7 @@ export default function useTaskPanel({ plan, task, onClose, actions }) {
     waitingOn,
     isWaiting,
     isGoal,
-    isDoneAsked,
+    isDoneAsked: doneTask !== null,
     isRemoveAsked,
     isStatusHeldBack,
     changeStatus,

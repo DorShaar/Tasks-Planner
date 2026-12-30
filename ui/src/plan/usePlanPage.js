@@ -7,7 +7,7 @@ export const PlanDialog = Object.freeze({ Rename: 'rename', Template: 'template'
 
 /**
  * Holds one plan as the API last answered it. Every change answers with the whole plan, and a refusal says which rule
- * it broke, in the panel when a task is picked and in the corner when not.
+ * it broke, in the panel when a task is picked and in the corner when not, or when the change was to another task.
  */
 export default function usePlanPage({ planId, onHome }) {
   const notify = useNotify();
@@ -44,12 +44,12 @@ export default function usePlanPage({ planId, onHome }) {
     };
   }, [planId]);
 
-  const answerChange = useCallback(async (request) => {
+  const answerChange = useCallback(async (request, changedTaskId = selectedIdRef.current) => {
     const result = await request;
     if (result.ok) {
       setPlan(result.data);
       setRefusal(null);
-    } else if (selectedIdRef.current) {
+    } else if (selectedIdRef.current && selectedIdRef.current === changedTaskId) {
       setRefusal(result.errors.join(' '));
     } else {
       notify(result.errors.join(' '), Severity.Warning);
@@ -66,7 +66,7 @@ export default function usePlanPage({ planId, onHome }) {
   const dismissRefusal = useCallback(() => setRefusal(null), []);
 
   const actions = useMemo(() => ({
-    setStatus: (taskId, body) => answerChange(api.setStatus(planId, taskId, body)),
+    setStatus: (taskId, body) => answerChange(api.setStatus(planId, taskId, body), taskId),
     update: (taskId, body) => answerChange(api.updateTask(planId, taskId, body)),
     link: (taskId, dependsOnId) => answerChange(api.addDependency(planId, taskId, dependsOnId)),
     unlink: (taskId, dependsOnId) => answerChange(api.removeDependency(planId, taskId, dependsOnId)),

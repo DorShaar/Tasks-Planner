@@ -8,7 +8,7 @@ import { CAR_PLAN, RESEARCH, answered, refused } from '../testPlans';
 import { layoutOf } from '../testLayout';
 import PlanPage from './PlanPage';
 
-const shown = vi.hoisted(() => ({ graph: null, panel: null, retrospective: null, addTask: null }));
+const shown = vi.hoisted(() => ({ graph: null, board: null, panel: null, retrospective: null, addTask: null }));
 
 vi.mock('../api/plannerApi', () => ({
   getPlan: vi.fn(),
@@ -29,6 +29,13 @@ vi.mock('../graph/PlanGraph', () => ({
   default: (props) => {
     shown.graph = props;
     return <div data-testid="plan-graph" />;
+  },
+}));
+
+vi.mock('../board/PlanBoard', () => ({
+  default: (props) => {
+    shown.board = props;
+    return <div data-testid="plan-board" />;
   },
 }));
 
@@ -88,6 +95,7 @@ function notification() {
 beforeEach(() => {
   handlers = { onTab: vi.fn(), onHome: vi.fn(), onSettings: vi.fn() };
   shown.graph = null;
+  shown.board = null;
   shown.panel = null;
   shown.retrospective = null;
   shown.addTask = null;
@@ -174,6 +182,30 @@ describe('PlanPage', () => {
     expect(screen.getByTestId('retrospective')).toHaveTextContent('Buy a car');
     expect(screen.queryByTestId('plan-graph')).not.toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Retrospective' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('planPage_boardTab_showsTheBoardAndThePickedTasksPanel', async () => {
+    await openLoaded({ tab: 'board' });
+
+    expect(shown.board.plan).toEqual(CAR_PLAN);
+    expect(screen.queryByTestId('plan-graph')).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Board' })).toHaveAttribute('aria-selected', 'true');
+
+    act(() => shown.board.onSelect('t_research'));
+
+    expect(screen.getByTestId('task-panel')).toHaveTextContent('Research |');
+    expect(shown.board.selectedId).toBe('t_research');
+  });
+
+  test('planPage_otherTasksMoveRefused_saysWhyInTheCornerNotThePanel', async () => {
+    api.setStatus.mockResolvedValue(refused(["'Research' can't be reopened."], 409));
+    await openLoaded({ tab: 'board' });
+    act(() => shown.board.onSelect('t_money'));
+
+    await act(async () => shown.board.onSetStatus('t_research', { status: 'todo' }));
+
+    expect(await notification()).toHaveTextContent("'Research' can't be reopened.");
+    expect(screen.getByTestId('task-panel')).toHaveTextContent(/^Save money \|$/);
   });
 
   test('planPage_planTab_drawsTheGraphWithNothingPicked', async () => {
